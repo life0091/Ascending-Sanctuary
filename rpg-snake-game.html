@@ -1,0 +1,1112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RPG Snake Adventure</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Courier New', monospace;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: #fff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .game-container {
+            background: rgba(0, 0, 0, 0.7);
+            border: 3px solid #00ff88;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 0 30px rgba(0, 255, 136, 0.3);
+        }
+
+        .title {
+            text-align: center;
+            font-size: 2.5em;
+            margin-bottom: 20px;
+            color: #00ff88;
+            text-shadow: 0 0 10px rgba(0, 255, 136, 0.5);
+        }
+
+        .main-content {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .game-area {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        canvas {
+            border: 2px solid #00ff88;
+            background: #0a0a0a;
+            box-shadow: 0 0 20px rgba(0, 255, 136, 0.2);
+        }
+
+        .stats-panel {
+            background: rgba(0, 20, 40, 0.8);
+            border: 2px solid #00ff88;
+            border-radius: 5px;
+            padding: 15px;
+            min-width: 250px;
+        }
+
+        .stats-panel h3 {
+            color: #00ff88;
+            margin-bottom: 15px;
+            border-bottom: 2px solid #00ff88;
+            padding-bottom: 5px;
+        }
+
+        .stat-row {
+            display: flex;
+            justify-content: space-between;
+            margin: 8px 0;
+            padding: 5px;
+            background: rgba(0, 255, 136, 0.1);
+            border-radius: 3px;
+        }
+
+        .stat-label {
+            color: #aaa;
+        }
+
+        .stat-value {
+            color: #00ff88;
+            font-weight: bold;
+        }
+
+        .hp-bar, .xp-bar {
+            width: 100%;
+            height: 20px;
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid #00ff88;
+            border-radius: 3px;
+            margin: 5px 0;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .hp-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #ff0000, #ff4444);
+            transition: width 0.3s;
+        }
+
+        .xp-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #0088ff, #00aaff);
+            transition: width 0.3s;
+        }
+
+        .bar-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 12px;
+            font-weight: bold;
+            text-shadow: 1px 1px 2px black;
+        }
+
+        .inventory {
+            margin-top: 15px;
+        }
+
+        .inventory-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 5px;
+            margin-top: 10px;
+        }
+
+        .inventory-slot {
+            width: 50px;
+            height: 50px;
+            border: 1px solid #00ff88;
+            background: rgba(0, 0, 0, 0.5);
+            border-radius: 3px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .inventory-slot:hover {
+            background: rgba(0, 255, 136, 0.2);
+        }
+
+        .item-count {
+            position: absolute;
+            bottom: 2px;
+            right: 2px;
+            font-size: 10px;
+            background: rgba(0, 0, 0, 0.8);
+            padding: 1px 3px;
+            border-radius: 2px;
+        }
+
+        .abilities {
+            margin-top: 15px;
+        }
+
+        .ability-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 5px;
+            margin-top: 10px;
+        }
+
+        .ability-btn {
+            padding: 8px;
+            background: rgba(0, 100, 200, 0.3);
+            border: 1px solid #0088ff;
+            border-radius: 3px;
+            color: #00aaff;
+            cursor: pointer;
+            font-size: 12px;
+            transition: all 0.3s;
+        }
+
+        .ability-btn:hover:not(.cooldown) {
+            background: rgba(0, 100, 200, 0.5);
+            box-shadow: 0 0 10px rgba(0, 136, 255, 0.5);
+        }
+
+        .ability-btn.cooldown {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .controls {
+            background: rgba(0, 20, 40, 0.8);
+            border: 2px solid #00ff88;
+            border-radius: 5px;
+            padding: 15px;
+            margin-top: 10px;
+        }
+
+        .controls h4 {
+            color: #00ff88;
+            margin-bottom: 10px;
+        }
+
+        .controls p {
+            margin: 5px 0;
+            font-size: 14px;
+            color: #aaa;
+        }
+
+        .controls kbd {
+            background: rgba(0, 255, 136, 0.2);
+            padding: 2px 6px;
+            border-radius: 3px;
+            border: 1px solid #00ff88;
+            color: #00ff88;
+        }
+
+        .game-message {
+            text-align: center;
+            padding: 10px;
+            background: rgba(0, 255, 136, 0.2);
+            border: 2px solid #00ff88;
+            border-radius: 5px;
+            margin-top: 10px;
+            font-size: 18px;
+            color: #00ff88;
+        }
+
+        .game-over {
+            background: rgba(255, 0, 0, 0.2);
+            border-color: #ff0000;
+            color: #ff4444;
+        }
+
+        .legend {
+            margin-top: 10px;
+            padding: 10px;
+            background: rgba(0, 20, 40, 0.8);
+            border: 2px solid #00ff88;
+            border-radius: 5px;
+        }
+
+        .legend h4 {
+            color: #00ff88;
+            margin-bottom: 10px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 5px 0;
+            font-size: 14px;
+        }
+
+        .legend-color {
+            width: 20px;
+            height: 20px;
+            border-radius: 3px;
+            border: 1px solid #fff;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .flashing {
+            animation: pulse 0.5s infinite;
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <h1 class="title">RPG Snake Adventure</h1>
+
+        <div class="main-content">
+            <div class="game-area">
+                <canvas id="gameCanvas" width="600" height="600"></canvas>
+
+                <div class="controls">
+                    <h4>Controls</h4>
+                    <p><kbd>Arrow Keys</kbd> or <kbd>WASD</kbd> - Move</p>
+                    <p><kbd>Space</kbd> - Dash (Ability 1)</p>
+                    <p><kbd>Q</kbd> - Shield (Ability 2)</p>
+                    <p><kbd>E</kbd> - Berserk (Ability 3)</p>
+                    <p><kbd>R</kbd> - Restart Game</p>
+                </div>
+
+                <div class="legend">
+                    <h4>Game Elements</h4>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: #00ff00;"></div>
+                        <span>Normal Food (+10 XP)</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: #ffd700;"></div>
+                        <span>Golden Food (+50 XP, +Stats)</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: #ff00ff;"></div>
+                        <span>Health Potion (+30 HP)</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: #00ffff;"></div>
+                        <span>Speed Boost (Temporary)</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: #ff0000;"></div>
+                        <span>Enemy Snake (-20 HP)</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: #ff8800;"></div>
+                        <span>Treasure Chest (Items)</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="stats-panel">
+                <h3>Character Stats</h3>
+
+                <div class="stat-row">
+                    <span class="stat-label">Level:</span>
+                    <span class="stat-value" id="level">1</span>
+                </div>
+
+                <div class="hp-bar">
+                    <div class="hp-fill" id="hpFill" style="width: 100%;"></div>
+                    <div class="bar-text" id="hpText">100/100</div>
+                </div>
+
+                <div class="xp-bar">
+                    <div class="xp-fill" id="xpFill" style="width: 0%;"></div>
+                    <div class="bar-text" id="xpText">0/100</div>
+                </div>
+
+                <div class="stat-row">
+                    <span class="stat-label">Attack:</span>
+                    <span class="stat-value" id="attack">10</span>
+                </div>
+
+                <div class="stat-row">
+                    <span class="stat-label">Defense:</span>
+                    <span class="stat-value" id="defense">5</span>
+                </div>
+
+                <div class="stat-row">
+                    <span class="stat-label">Speed:</span>
+                    <span class="stat-value" id="speed">5</span>
+                </div>
+
+                <div class="stat-row">
+                    <span class="stat-label">Score:</span>
+                    <span class="stat-value" id="score">0</span>
+                </div>
+
+                <div class="stat-row">
+                    <span class="stat-label">Length:</span>
+                    <span class="stat-value" id="length">3</span>
+                </div>
+
+                <div class="abilities">
+                    <h3>Abilities</h3>
+                    <div class="ability-grid">
+                        <button class="ability-btn" id="dashBtn" onclick="game.activateDash()">
+                            Dash<br><small id="dashCooldown"></small>
+                        </button>
+                        <button class="ability-btn" id="shieldBtn" onclick="game.activateShield()">
+                            Shield<br><small id="shieldCooldown"></small>
+                        </button>
+                        <button class="ability-btn" id="berserkBtn" onclick="game.activateBerserk()">
+                            Berserk<br><small id="berserkCooldown"></small>
+                        </button>
+                        <button class="ability-btn" id="healBtn" onclick="game.activateHeal()">
+                            Heal<br><small id="healCooldown"></small>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="inventory">
+                    <h3>Inventory</h3>
+                    <div class="inventory-grid" id="inventoryGrid">
+                        <div class="inventory-slot"></div>
+                        <div class="inventory-slot"></div>
+                        <div class="inventory-slot"></div>
+                        <div class="inventory-slot"></div>
+                        <div class="inventory-slot"></div>
+                        <div class="inventory-slot"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="gameMessage" class="game-message" style="display: none;"></div>
+    </div>
+
+    <script>
+        class RPGSnakeGame {
+            constructor() {
+                this.canvas = document.getElementById('gameCanvas');
+                this.ctx = this.canvas.getContext('2d');
+                this.gridSize = 20;
+                this.tileCount = this.canvas.width / this.gridSize;
+
+                this.initGame();
+                this.setupControls();
+            }
+
+            initGame() {
+                // Player stats
+                this.player = {
+                    level: 1,
+                    xp: 0,
+                    xpToNextLevel: 100,
+                    hp: 100,
+                    maxHp: 100,
+                    attack: 10,
+                    defense: 5,
+                    speed: 5,
+                    score: 0
+                };
+
+                // Snake
+                this.snake = [
+                    { x: 10, y: 10 },
+                    { x: 9, y: 10 },
+                    { x: 8, y: 10 }
+                ];
+                this.dx = 1;
+                this.dy = 0;
+                this.nextDx = 1;
+                this.nextDy = 0;
+
+                // Game state
+                this.gameRunning = true;
+                this.gameSpeed = 150;
+                this.lastUpdateTime = 0;
+
+                // Food types
+                this.foods = [];
+                this.enemies = [];
+                this.treasures = [];
+                this.spawnFood();
+                this.spawnEnemy();
+
+                // Abilities
+                this.abilities = {
+                    dash: { cooldown: 0, maxCooldown: 5000, active: false },
+                    shield: { cooldown: 0, maxCooldown: 10000, active: false, duration: 0 },
+                    berserk: { cooldown: 0, maxCooldown: 15000, active: false, duration: 0 },
+                    heal: { cooldown: 0, maxCooldown: 8000, active: false }
+                };
+
+                // Inventory
+                this.inventory = [];
+                this.maxInventorySlots = 6;
+
+                // Effects
+                this.effects = [];
+                this.particles = [];
+
+                this.updateUI();
+            }
+
+            setupControls() {
+                document.addEventListener('keydown', (e) => {
+                    if (!this.gameRunning && e.key === 'r') {
+                        this.initGame();
+                        return;
+                    }
+
+                    if (!this.gameRunning) return;
+
+                    // Movement
+                    if (e.key === 'ArrowUp' || e.key === 'w') {
+                        if (this.dy === 0) { this.nextDx = 0; this.nextDy = -1; }
+                    } else if (e.key === 'ArrowDown' || e.key === 's') {
+                        if (this.dy === 0) { this.nextDx = 0; this.nextDy = 1; }
+                    } else if (e.key === 'ArrowLeft' || e.key === 'a') {
+                        if (this.dx === 0) { this.nextDx = -1; this.nextDy = 0; }
+                    } else if (e.key === 'ArrowRight' || e.key === 'd') {
+                        if (this.dx === 0) { this.nextDx = 1; this.nextDy = 0; }
+                    }
+
+                    // Abilities
+                    if (e.key === ' ') {
+                        e.preventDefault();
+                        this.activateDash();
+                    } else if (e.key === 'q') {
+                        this.activateShield();
+                    } else if (e.key === 'e') {
+                        this.activateBerserk();
+                    } else if (e.key === 'f') {
+                        this.activateHeal();
+                    }
+                });
+            }
+
+            spawnFood() {
+                const types = [
+                    { type: 'normal', color: '#00ff00', weight: 60, xp: 10 },
+                    { type: 'golden', color: '#ffd700', weight: 20, xp: 50 },
+                    { type: 'health', color: '#ff00ff', weight: 10, xp: 5 },
+                    { type: 'speed', color: '#00ffff', weight: 10, xp: 5 }
+                ];
+
+                const rand = Math.random() * 100;
+                let cumulative = 0;
+                let selectedType = types[0];
+
+                for (let type of types) {
+                    cumulative += type.weight;
+                    if (rand <= cumulative) {
+                        selectedType = type;
+                        break;
+                    }
+                }
+
+                this.foods.push({
+                    x: Math.floor(Math.random() * this.tileCount),
+                    y: Math.floor(Math.random() * this.tileCount),
+                    ...selectedType
+                });
+
+                // Spawn treasure occasionally
+                if (Math.random() < 0.1) {
+                    this.treasures.push({
+                        x: Math.floor(Math.random() * this.tileCount),
+                        y: Math.floor(Math.random() * this.tileCount),
+                        color: '#ff8800'
+                    });
+                }
+            }
+
+            spawnEnemy() {
+                if (this.player.level < 2) return;
+
+                const enemyCount = Math.floor(this.player.level / 2);
+                while (this.enemies.length < enemyCount) {
+                    this.enemies.push({
+                        x: Math.floor(Math.random() * this.tileCount),
+                        y: Math.floor(Math.random() * this.tileCount),
+                        dx: Math.random() > 0.5 ? 1 : -1,
+                        dy: Math.random() > 0.5 ? 1 : -1,
+                        color: '#ff0000',
+                        moveCounter: 0
+                    });
+                }
+            }
+
+            update(currentTime) {
+                if (!this.gameRunning) return;
+
+                const deltaTime = currentTime - this.lastUpdateTime;
+                const speed = this.abilities.dash.active ? this.gameSpeed / 2 : this.gameSpeed;
+
+                if (deltaTime < speed) return;
+                this.lastUpdateTime = currentTime;
+
+                // Update direction
+                this.dx = this.nextDx;
+                this.dy = this.nextDy;
+
+                // Move snake
+                const head = { x: this.snake[0].x + this.dx, y: this.snake[0].y + this.dy };
+
+                // Wall collision
+                if (head.x < 0 || head.x >= this.tileCount || head.y < 0 || head.y >= this.tileCount) {
+                    this.takeDamage(25);
+                    // Wrap around instead of instant death
+                    head.x = (head.x + this.tileCount) % this.tileCount;
+                    head.y = (head.y + this.tileCount) % this.tileCount;
+                }
+
+                // Self collision
+                if (!this.abilities.shield.active) {
+                    for (let segment of this.snake) {
+                        if (head.x === segment.x && head.y === segment.y) {
+                            this.takeDamage(30);
+                            break;
+                        }
+                    }
+                }
+
+                this.snake.unshift(head);
+
+                // Food collision
+                let foodEaten = false;
+                this.foods = this.foods.filter(food => {
+                    if (head.x === food.x && head.y === food.y) {
+                        this.eatFood(food);
+                        foodEaten = true;
+                        return false;
+                    }
+                    return true;
+                });
+
+                if (!foodEaten) {
+                    this.snake.pop();
+                }
+
+                // Treasure collision
+                this.treasures = this.treasures.filter(treasure => {
+                    if (head.x === treasure.x && head.y === treasure.y) {
+                        this.collectTreasure();
+                        this.createParticles(treasure.x, treasure.y, treasure.color);
+                        return false;
+                    }
+                    return true;
+                });
+
+                // Enemy collision and movement
+                this.enemies.forEach((enemy, index) => {
+                    if (head.x === enemy.x && head.y === enemy.y) {
+                        if (!this.abilities.shield.active) {
+                            this.takeDamage(20);
+                        } else {
+                            // Destroy enemy if shield is active
+                            this.enemies.splice(index, 1);
+                            this.gainXP(30);
+                            this.createParticles(enemy.x, enemy.y, '#ff0000');
+                        }
+                    }
+
+                    // Move enemies
+                    enemy.moveCounter++;
+                    if (enemy.moveCounter >= 2) {
+                        enemy.moveCounter = 0;
+                        if (Math.random() < 0.3) {
+                            enemy.dx = Math.random() > 0.5 ? 1 : -1;
+                            enemy.dy = Math.random() > 0.5 ? 1 : -1;
+                        }
+                        enemy.x = (enemy.x + enemy.dx + this.tileCount) % this.tileCount;
+                        enemy.y = (enemy.y + enemy.dy + this.tileCount) % this.tileCount;
+                    }
+                });
+
+                // Spawn more food if needed
+                if (this.foods.length < 3) {
+                    this.spawnFood();
+                }
+
+                // Spawn enemies based on level
+                this.spawnEnemy();
+
+                // Update abilities
+                this.updateAbilities(deltaTime);
+
+                // Update particles
+                this.particles = this.particles.filter(p => {
+                    p.life -= deltaTime;
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    return p.life > 0;
+                });
+
+                this.updateUI();
+            }
+
+            eatFood(food) {
+                this.gainXP(food.xp);
+                this.player.score += food.xp;
+                this.createParticles(food.x, food.y, food.color);
+
+                switch (food.type) {
+                    case 'normal':
+                        // Just XP
+                        break;
+                    case 'golden':
+                        this.player.attack += 2;
+                        this.player.defense += 1;
+                        this.showMessage('+2 ATK, +1 DEF!', '#ffd700');
+                        break;
+                    case 'health':
+                        this.player.hp = Math.min(this.player.hp + 30, this.player.maxHp);
+                        this.showMessage('+30 HP!', '#ff00ff');
+                        break;
+                    case 'speed':
+                        this.player.speed += 1;
+                        this.gameSpeed = Math.max(50, this.gameSpeed - 10);
+                        this.showMessage('Speed Boost!', '#00ffff');
+                        break;
+                }
+            }
+
+            collectTreasure() {
+                const items = [
+                    { name: 'Sword', icon: '⚔️', stat: 'attack', value: 5 },
+                    { name: 'Shield', icon: '🛡️', stat: 'defense', value: 3 },
+                    { name: 'Potion', icon: '🧪', stat: 'hp', value: 50 },
+                    { name: 'Ring', icon: '💍', stat: 'speed', value: 2 },
+                    { name: 'Gem', icon: '💎', stat: 'xp', value: 100 }
+                ];
+
+                const item = items[Math.floor(Math.random() * items.length)];
+
+                if (this.inventory.length < this.maxInventorySlots) {
+                    this.inventory.push(item);
+                    this.showMessage(`Found ${item.icon} ${item.name}!`, '#ff8800');
+                } else {
+                    this.showMessage('Inventory Full!', '#ff0000');
+                }
+
+                this.updateInventory();
+            }
+
+            useItem(index) {
+                if (index >= this.inventory.length) return;
+
+                const item = this.inventory[index];
+
+                switch (item.stat) {
+                    case 'attack':
+                        this.player.attack += item.value;
+                        break;
+                    case 'defense':
+                        this.player.defense += item.value;
+                        break;
+                    case 'hp':
+                        this.player.hp = Math.min(this.player.hp + item.value, this.player.maxHp);
+                        break;
+                    case 'speed':
+                        this.player.speed += item.value;
+                        break;
+                    case 'xp':
+                        this.gainXP(item.value);
+                        break;
+                }
+
+                this.showMessage(`Used ${item.name}!`, '#00ff88');
+                this.inventory.splice(index, 1);
+                this.updateInventory();
+                this.updateUI();
+            }
+
+            gainXP(amount) {
+                this.player.xp += amount;
+
+                while (this.player.xp >= this.player.xpToNextLevel) {
+                    this.levelUp();
+                }
+            }
+
+            levelUp() {
+                this.player.xp -= this.player.xpToNextLevel;
+                this.player.level++;
+                this.player.xpToNextLevel = Math.floor(this.player.xpToNextLevel * 1.5);
+
+                // Stat increases
+                this.player.maxHp += 20;
+                this.player.hp = this.player.maxHp;
+                this.player.attack += 3;
+                this.player.defense += 2;
+                this.player.speed += 1;
+
+                this.showMessage(`LEVEL UP! Now Level ${this.player.level}`, '#00ff88');
+                this.createParticles(this.snake[0].x, this.snake[0].y, '#00ff88', 20);
+            }
+
+            takeDamage(amount) {
+                const damage = Math.max(1, amount - this.player.defense);
+                this.player.hp -= damage;
+                this.showMessage(`-${damage} HP`, '#ff0000');
+
+                if (this.player.hp <= 0) {
+                    this.gameOver();
+                }
+            }
+
+            activateDash() {
+                if (this.abilities.dash.cooldown > 0 || !this.gameRunning) return;
+
+                this.abilities.dash.active = true;
+                this.abilities.dash.cooldown = this.abilities.dash.maxCooldown;
+
+                setTimeout(() => {
+                    this.abilities.dash.active = false;
+                }, 1000);
+
+                this.showMessage('DASH!', '#ffff00');
+            }
+
+            activateShield() {
+                if (this.abilities.shield.cooldown > 0 || !this.gameRunning) return;
+
+                this.abilities.shield.active = true;
+                this.abilities.shield.duration = 3000;
+                this.abilities.shield.cooldown = this.abilities.shield.maxCooldown;
+
+                const interval = setInterval(() => {
+                    this.abilities.shield.duration -= 100;
+                    if (this.abilities.shield.duration <= 0) {
+                        this.abilities.shield.active = false;
+                        clearInterval(interval);
+                    }
+                }, 100);
+
+                this.showMessage('SHIELD ACTIVE!', '#0088ff');
+            }
+
+            activateBerserk() {
+                if (this.abilities.berserk.cooldown > 0 || !this.gameRunning) return;
+
+                const oldAttack = this.player.attack;
+                this.player.attack *= 2;
+                this.abilities.berserk.active = true;
+                this.abilities.berserk.duration = 5000;
+                this.abilities.berserk.cooldown = this.abilities.berserk.maxCooldown;
+
+                const interval = setInterval(() => {
+                    this.abilities.berserk.duration -= 100;
+                    if (this.abilities.berserk.duration <= 0) {
+                        this.player.attack = oldAttack;
+                        this.abilities.berserk.active = false;
+                        clearInterval(interval);
+                        this.updateUI();
+                    }
+                }, 100);
+
+                this.showMessage('BERSERK MODE!', '#ff0000');
+            }
+
+            activateHeal() {
+                if (this.abilities.heal.cooldown > 0 || !this.gameRunning) return;
+
+                this.player.hp = Math.min(this.player.hp + 40, this.player.maxHp);
+                this.abilities.heal.cooldown = this.abilities.heal.maxCooldown;
+
+                this.showMessage('+40 HP', '#00ff00');
+                this.createParticles(this.snake[0].x, this.snake[0].y, '#00ff00', 15);
+            }
+
+            updateAbilities(deltaTime) {
+                for (let key in this.abilities) {
+                    if (this.abilities[key].cooldown > 0) {
+                        this.abilities[key].cooldown -= deltaTime;
+                        if (this.abilities[key].cooldown < 0) {
+                            this.abilities[key].cooldown = 0;
+                        }
+                    }
+                }
+
+                // Update cooldown displays
+                this.updateCooldownDisplay('dash', this.abilities.dash);
+                this.updateCooldownDisplay('shield', this.abilities.shield);
+                this.updateCooldownDisplay('berserk', this.abilities.berserk);
+                this.updateCooldownDisplay('heal', this.abilities.heal);
+            }
+
+            updateCooldownDisplay(name, ability) {
+                const btn = document.getElementById(`${name}Btn`);
+                const cooldownText = document.getElementById(`${name}Cooldown`);
+
+                if (ability.cooldown > 0) {
+                    btn.classList.add('cooldown');
+                    cooldownText.textContent = `${(ability.cooldown / 1000).toFixed(1)}s`;
+                } else if (ability.active && ability.duration > 0) {
+                    btn.classList.remove('cooldown');
+                    cooldownText.textContent = `Active ${(ability.duration / 1000).toFixed(1)}s`;
+                } else {
+                    btn.classList.remove('cooldown');
+                    cooldownText.textContent = 'Ready';
+                }
+            }
+
+            createParticles(x, y, color, count = 10) {
+                for (let i = 0; i < count; i++) {
+                    this.particles.push({
+                        x: x * this.gridSize + this.gridSize / 2,
+                        y: y * this.gridSize + this.gridSize / 2,
+                        vx: (Math.random() - 0.5) * 2,
+                        vy: (Math.random() - 0.5) * 2,
+                        color: color,
+                        life: 500
+                    });
+                }
+            }
+
+            showMessage(text, color = '#00ff88') {
+                const msgDiv = document.getElementById('gameMessage');
+                msgDiv.textContent = text;
+                msgDiv.style.display = 'block';
+                msgDiv.style.color = color;
+                msgDiv.style.borderColor = color;
+
+                setTimeout(() => {
+                    msgDiv.style.display = 'none';
+                }, 2000);
+            }
+
+            updateUI() {
+                document.getElementById('level').textContent = this.player.level;
+                document.getElementById('attack').textContent = this.player.attack;
+                document.getElementById('defense').textContent = this.player.defense;
+                document.getElementById('speed').textContent = this.player.speed;
+                document.getElementById('score').textContent = this.player.score;
+                document.getElementById('length').textContent = this.snake.length;
+
+                // HP bar
+                const hpPercent = (this.player.hp / this.player.maxHp) * 100;
+                document.getElementById('hpFill').style.width = hpPercent + '%';
+                document.getElementById('hpText').textContent = `${Math.max(0, this.player.hp)}/${this.player.maxHp}`;
+
+                // XP bar
+                const xpPercent = (this.player.xp / this.player.xpToNextLevel) * 100;
+                document.getElementById('xpFill').style.width = xpPercent + '%';
+                document.getElementById('xpText').textContent = `${this.player.xp}/${this.player.xpToNextLevel}`;
+            }
+
+            updateInventory() {
+                const slots = document.querySelectorAll('.inventory-slot');
+                slots.forEach((slot, index) => {
+                    if (index < this.inventory.length) {
+                        const item = this.inventory[index];
+                        slot.innerHTML = item.icon;
+                        slot.title = item.name;
+                        slot.onclick = () => this.useItem(index);
+                    } else {
+                        slot.innerHTML = '';
+                        slot.title = '';
+                        slot.onclick = null;
+                    }
+                });
+            }
+
+            draw() {
+                // Clear canvas
+                this.ctx.fillStyle = '#0a0a0a';
+                this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
+
+                // Draw grid
+                this.ctx.strokeStyle = 'rgba(0, 255, 136, 0.1)';
+                this.ctx.lineWidth = 0.5;
+                for (let i = 0; i <= this.tileCount; i++) {
+                    this.ctx.beginPath();
+                    this.ctx.moveTo(i * this.gridSize, 0);
+                    this.ctx.lineTo(i * this.gridSize, this.canvas.height);
+                    this.ctx.stroke();
+                    this.ctx.beginPath();
+                    this.ctx.moveTo(0, i * this.gridSize);
+                    this.ctx.lineTo(this.canvas.width, i * this.gridSize);
+                    this.ctx.stroke();
+                }
+
+                // Draw food
+                this.foods.forEach(food => {
+                    this.ctx.fillStyle = food.color;
+                    this.ctx.shadowBlur = 10;
+                    this.ctx.shadowColor = food.color;
+                    this.ctx.fillRect(
+                        food.x * this.gridSize + 2,
+                        food.y * this.gridSize + 2,
+                        this.gridSize - 4,
+                        this.gridSize - 4
+                    );
+                    this.ctx.shadowBlur = 0;
+                });
+
+                // Draw treasures
+                this.treasures.forEach(treasure => {
+                    this.ctx.fillStyle = treasure.color;
+                    this.ctx.shadowBlur = 15;
+                    this.ctx.shadowColor = treasure.color;
+                    this.ctx.fillRect(
+                        treasure.x * this.gridSize + 2,
+                        treasure.y * this.gridSize + 2,
+                        this.gridSize - 4,
+                        this.gridSize - 4
+                    );
+                    this.ctx.shadowBlur = 0;
+                });
+
+                // Draw enemies
+                this.enemies.forEach(enemy => {
+                    this.ctx.fillStyle = enemy.color;
+                    this.ctx.shadowBlur = 10;
+                    this.ctx.shadowColor = enemy.color;
+                    this.ctx.beginPath();
+                    this.ctx.arc(
+                        enemy.x * this.gridSize + this.gridSize / 2,
+                        enemy.y * this.gridSize + this.gridSize / 2,
+                        this.gridSize / 2 - 2,
+                        0,
+                        Math.PI * 2
+                    );
+                    this.ctx.fill();
+                    this.ctx.shadowBlur = 0;
+                });
+
+                // Draw snake
+                this.snake.forEach((segment, index) => {
+                    let color = '#00ff88';
+                    if (this.abilities.shield.active) {
+                        color = '#0088ff';
+                    } else if (this.abilities.berserk.active) {
+                        color = '#ff0000';
+                    } else if (this.abilities.dash.active) {
+                        color = '#ffff00';
+                    }
+
+                    const alpha = 1 - (index / this.snake.length) * 0.5;
+                    this.ctx.fillStyle = color;
+                    this.ctx.globalAlpha = alpha;
+
+                    if (index === 0) {
+                        this.ctx.shadowBlur = 15;
+                        this.ctx.shadowColor = color;
+                    }
+
+                    this.ctx.fillRect(
+                        segment.x * this.gridSize + 1,
+                        segment.y * this.gridSize + 1,
+                        this.gridSize - 2,
+                        this.gridSize - 2
+                    );
+
+                    this.ctx.shadowBlur = 0;
+                    this.ctx.globalAlpha = 1;
+
+                    // Draw eyes on head
+                    if (index === 0) {
+                        this.ctx.fillStyle = '#fff';
+                        const eyeSize = 3;
+                        const eyeOffset = 5;
+
+                        if (this.dx !== 0) {
+                            this.ctx.fillRect(
+                                segment.x * this.gridSize + (this.dx > 0 ? this.gridSize - eyeOffset : eyeOffset - eyeSize),
+                                segment.y * this.gridSize + 5,
+                                eyeSize,
+                                eyeSize
+                            );
+                            this.ctx.fillRect(
+                                segment.x * this.gridSize + (this.dx > 0 ? this.gridSize - eyeOffset : eyeOffset - eyeSize),
+                                segment.y * this.gridSize + this.gridSize - 8,
+                                eyeSize,
+                                eyeSize
+                            );
+                        } else {
+                            this.ctx.fillRect(
+                                segment.x * this.gridSize + 5,
+                                segment.y * this.gridSize + (this.dy > 0 ? this.gridSize - eyeOffset : eyeOffset - eyeSize),
+                                eyeSize,
+                                eyeSize
+                            );
+                            this.ctx.fillRect(
+                                segment.x * this.gridSize + this.gridSize - 8,
+                                segment.y * this.gridSize + (this.dy > 0 ? this.gridSize - eyeOffset : eyeOffset - eyeSize),
+                                eyeSize,
+                                eyeSize
+                            );
+                        }
+                    }
+                });
+
+                // Draw particles
+                this.particles.forEach(p => {
+                    const alpha = p.life / 500;
+                    this.ctx.fillStyle = p.color;
+                    this.ctx.globalAlpha = alpha;
+                    this.ctx.fillRect(p.x - 2, p.y - 2, 4, 4);
+                    this.ctx.globalAlpha = 1;
+                });
+
+                // Draw shield effect
+                if (this.abilities.shield.active) {
+                    const head = this.snake[0];
+                    this.ctx.strokeStyle = '#0088ff';
+                    this.ctx.lineWidth = 3;
+                    this.ctx.shadowBlur = 15;
+                    this.ctx.shadowColor = '#0088ff';
+                    this.ctx.strokeRect(
+                        head.x * this.gridSize - 2,
+                        head.y * this.gridSize - 2,
+                        this.gridSize + 4,
+                        this.gridSize + 4
+                    );
+                    this.ctx.shadowBlur = 0;
+                }
+            }
+
+            gameOver() {
+                this.gameRunning = false;
+                const msgDiv = document.getElementById('gameMessage');
+                msgDiv.className = 'game-message game-over';
+                msgDiv.innerHTML = `GAME OVER!<br>Level: ${this.player.level} | Score: ${this.player.score}<br>Press R to restart`;
+                msgDiv.style.display = 'block';
+            }
+
+            gameLoop(currentTime) {
+                this.update(currentTime);
+                this.draw();
+                requestAnimationFrame((time) => this.gameLoop(time));
+            }
+
+            start() {
+                requestAnimationFrame((time) => this.gameLoop(time));
+            }
+        }
+
+        // Initialize game
+        const game = new RPGSnakeGame();
+        game.start();
+    </script>
+</body>
+</html>
