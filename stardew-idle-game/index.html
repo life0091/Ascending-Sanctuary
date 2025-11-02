@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sprout Valley - Idle Farming RPG</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="game-container">
+        <!-- Character Info Panel -->
+        <div class="character-panel">
+            <h2>🌱 Your Farmer</h2>
+            <div class="character-avatar" id="characterAvatar">
+                <div class="sprite-container">
+                    <div class="character-sprite" id="characterSprite"></div>
+                </div>
+            </div>
+
+            <div class="character-info">
+                <div class="stat-group">
+                    <h3 id="characterName">Farmer Sam</h3>
+                    <div class="stat-item">
+                        <span class="stat-label">Level:</span>
+                        <span id="level">1</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">XP:</span>
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="xpBar"></div>
+                        </div>
+                        <span class="stat-value" id="xpText">0/100</span>
+                    </div>
+                </div>
+
+                <!-- RPG Stats -->
+                <div class="stat-group">
+                    <h4>⚔️ Stats</h4>
+                    <div class="stat-item">
+                        <span class="stat-label">Energy:</span>
+                        <div class="progress-bar energy">
+                            <div class="progress-fill" id="energyBar"></div>
+                        </div>
+                        <span class="stat-value" id="energyText">100/100</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Farming:</span>
+                        <span class="stat-value" id="farmingSkill">1</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Speed:</span>
+                        <span class="stat-value" id="speedSkill">1</span>
+                    </div>
+                </div>
+
+                <!-- Virtual Pet Stats -->
+                <div class="stat-group">
+                    <h4>💚 Wellbeing</h4>
+                    <div class="stat-item">
+                        <span class="stat-label">Happiness:</span>
+                        <div class="progress-bar happiness">
+                            <div class="progress-fill" id="happinessBar"></div>
+                        </div>
+                        <span class="stat-value" id="happinessText">100%</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Hunger:</span>
+                        <div class="progress-bar hunger">
+                            <div class="progress-fill" id="hungerBar"></div>
+                        </div>
+                        <span class="stat-value" id="hungerText">0%</span>
+                    </div>
+                    <div class="mood-display">
+                        <span class="stat-label">Mood:</span>
+                        <span class="mood-emoji" id="moodEmoji">😊</span>
+                        <span id="moodText">Happy</span>
+                    </div>
+                </div>
+
+                <!-- Interaction Buttons -->
+                <div class="interaction-buttons">
+                    <button onclick="game.feedCharacter()" class="btn-interact">🍎 Feed</button>
+                    <button onclick="game.restCharacter()" class="btn-interact">😴 Rest</button>
+                    <button onclick="game.petCharacter()" class="btn-interact">💕 Pet</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Game Area -->
+        <div class="game-area">
+            <!-- Time and Date -->
+            <div class="time-panel">
+                <div class="time-info">
+                    <span class="season" id="season">Spring</span>
+                    <span class="day" id="day">Day 1</span>
+                    <span class="time" id="time">6:00 AM</span>
+                </div>
+                <div class="weather" id="weather">☀️ Sunny</div>
+            </div>
+
+            <!-- Farm Canvas -->
+            <canvas id="farmCanvas" width="800" height="600"></canvas>
+
+            <!-- Controls -->
+            <div class="controls">
+                <div class="control-section">
+                    <h4>🎮 Controls</h4>
+                    <p>WASD or Arrow Keys - Move</p>
+                    <p>SPACE - Action (Plant/Water/Harvest)</p>
+                    <p>1-5 - Select Tool/Seed</p>
+                </div>
+                <div class="control-section">
+                    <h4>🛠️ Current Tool</h4>
+                    <div id="currentTool" class="tool-display">🌱 Seeds</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Inventory Panel -->
+        <div class="inventory-panel">
+            <h2>🎒 Inventory</h2>
+
+            <div class="inventory-section">
+                <h3>Tools & Seeds</h3>
+                <div class="inventory-grid" id="toolsInventory">
+                    <div class="inventory-item" onclick="game.selectTool('hoe')" data-tool="hoe">
+                        <span class="item-icon">⛏️</span>
+                        <span class="item-name">Hoe</span>
+                    </div>
+                    <div class="inventory-item" onclick="game.selectTool('water')" data-tool="water">
+                        <span class="item-icon">💧</span>
+                        <span class="item-name">Water</span>
+                    </div>
+                    <div class="inventory-item selected" onclick="game.selectTool('seeds')" data-tool="seeds">
+                        <span class="item-icon">🌱</span>
+                        <span class="item-name">Seeds</span>
+                        <span class="item-count" id="seedCount">20</span>
+                    </div>
+                    <div class="inventory-item" onclick="game.selectTool('harvest')" data-tool="harvest">
+                        <span class="item-icon">🎃</span>
+                        <span class="item-name">Harvest</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="inventory-section">
+                <h3>Crops & Items</h3>
+                <div class="inventory-grid" id="itemsInventory">
+                    <div class="inventory-item">
+                        <span class="item-icon">🌾</span>
+                        <span class="item-name">Wheat</span>
+                        <span class="item-count" id="wheatCount">0</span>
+                    </div>
+                    <div class="inventory-item">
+                        <span class="item-icon">🥕</span>
+                        <span class="item-name">Carrot</span>
+                        <span class="item-count" id="carrotCount">0</span>
+                    </div>
+                    <div class="inventory-item">
+                        <span class="item-icon">🍅</span>
+                        <span class="item-name">Tomato</span>
+                        <span class="item-count" id="tomatoCount">0</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="inventory-section">
+                <h3>💰 Resources</h3>
+                <div class="resource-display">
+                    <div class="resource-item">
+                        <span class="resource-icon">💰</span>
+                        <span class="resource-name">Gold:</span>
+                        <span class="resource-value" id="goldCount">100</span>
+                    </div>
+                    <div class="resource-item">
+                        <span class="resource-icon">⭐</span>
+                        <span class="resource-name">Gems:</span>
+                        <span class="resource-value" id="gemCount">5</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Shop -->
+            <div class="shop-section">
+                <h3>🏪 Shop</h3>
+                <button onclick="game.buySeeds(10)" class="btn-shop">Buy Seeds (10g)</button>
+                <button onclick="game.buyUpgrade('farming')" class="btn-shop">Upgrade Farming (50g)</button>
+                <button onclick="game.buyUpgrade('speed')" class="btn-shop">Upgrade Speed (50g)</button>
+            </div>
+
+            <!-- Idle Progress -->
+            <div class="idle-section">
+                <h3>⏰ Idle Progress</h3>
+                <div class="idle-info">
+                    <label>
+                        <input type="checkbox" id="autoWater" onchange="game.toggleAutoWater()">
+                        Auto-Water (Unlocks at Lv 5)
+                    </label>
+                    <label>
+                        <input type="checkbox" id="autoHarvest" onchange="game.toggleAutoHarvest()">
+                        Auto-Harvest (Unlocks at Lv 8)
+                    </label>
+                </div>
+                <div class="idle-stats">
+                    <p>Crops Growing: <span id="cropsGrowing">0</span></p>
+                    <p>Gold/Min: <span id="goldPerMin">0</span></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Game Messages -->
+    <div class="message-container" id="messageContainer"></div>
+
+    <!-- Scripts -->
+    <script src="js/game.js"></script>
+</body>
+</html>

@@ -1,0 +1,564 @@
+/* Reset and Base Styles */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Courier New', monospace;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: #2c3e50;
+    overflow: hidden;
+    height: 100vh;
+}
+
+/* Game Container */
+.game-container {
+    display: grid;
+    grid-template-columns: 300px 1fr 280px;
+    gap: 15px;
+    height: 100vh;
+    padding: 15px;
+    max-width: 1800px;
+    margin: 0 auto;
+}
+
+/* Panel Base Styles */
+.character-panel,
+.game-area,
+.inventory-panel {
+    background: rgba(255, 255, 255, 0.95);
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+    overflow-y: auto;
+}
+
+/* Character Panel */
+.character-panel {
+    border: 4px solid #8b4513;
+}
+
+.character-panel h2 {
+    text-align: center;
+    color: #4a7c59;
+    margin-bottom: 15px;
+    font-size: 1.5em;
+}
+
+.character-avatar {
+    background: linear-gradient(135deg, #a8e6cf 0%, #dcedc1 100%);
+    border: 3px solid #6b8e23;
+    border-radius: 8px;
+    padding: 20px;
+    margin-bottom: 20px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 150px;
+    position: relative;
+}
+
+.sprite-container {
+    width: 120px;
+    height: 120px;
+    position: relative;
+}
+
+.character-sprite {
+    width: 100%;
+    height: 100%;
+    background: #fff;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 64px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    animation: idle-bounce 2s ease-in-out infinite;
+}
+
+.character-sprite::before {
+    content: '👨‍🌾';
+}
+
+@keyframes idle-bounce {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-5px); }
+}
+
+/* Character Info */
+.character-info {
+    font-size: 14px;
+}
+
+.stat-group {
+    background: #f8f9fa;
+    border: 2px solid #d4d4d4;
+    border-radius: 6px;
+    padding: 12px;
+    margin-bottom: 12px;
+}
+
+.stat-group h3 {
+    color: #4a7c59;
+    margin-bottom: 10px;
+    text-align: center;
+}
+
+.stat-group h4 {
+    color: #6b8e23;
+    margin-bottom: 8px;
+    font-size: 14px;
+}
+
+.stat-item {
+    display: flex;
+    align-items: center;
+    margin-bottom: 8px;
+    gap: 8px;
+}
+
+.stat-label {
+    font-weight: bold;
+    min-width: 80px;
+    color: #555;
+}
+
+.stat-value {
+    color: #2c3e50;
+    font-weight: bold;
+}
+
+/* Progress Bars */
+.progress-bar {
+    flex: 1;
+    height: 18px;
+    background: #e0e0e0;
+    border: 2px solid #999;
+    border-radius: 4px;
+    overflow: hidden;
+    position: relative;
+}
+
+.progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #4a7c59 0%, #6b8e23 100%);
+    transition: width 0.3s ease;
+    width: 100%;
+}
+
+.progress-bar.energy .progress-fill {
+    background: linear-gradient(90deg, #ffd700 0%, #ffed4e 100%);
+}
+
+.progress-bar.happiness .progress-fill {
+    background: linear-gradient(90deg, #ff6b9d 0%, #ffa8c5 100%);
+}
+
+.progress-bar.hunger .progress-fill {
+    background: linear-gradient(90deg, #ff6347 0%, #ff8c69 100%);
+}
+
+/* Mood Display */
+.mood-display {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px;
+    background: #fff;
+    border-radius: 4px;
+    margin-top: 8px;
+}
+
+.mood-emoji {
+    font-size: 24px;
+}
+
+/* Interaction Buttons */
+.interaction-buttons {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-top: 12px;
+}
+
+.btn-interact {
+    background: linear-gradient(135deg, #6b8e23 0%, #8fbc8f 100%);
+    color: white;
+    border: none;
+    padding: 10px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-family: inherit;
+    font-weight: bold;
+    font-size: 12px;
+    transition: transform 0.1s;
+}
+
+.btn-interact:hover {
+    transform: scale(1.05);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+}
+
+.btn-interact:active {
+    transform: scale(0.95);
+}
+
+/* Game Area */
+.game-area {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 15px;
+    border: 4px solid #8b4513;
+}
+
+.time-panel {
+    background: linear-gradient(135deg, #4a7c59 0%, #6b8e23 100%);
+    color: white;
+    padding: 12px 20px;
+    border-radius: 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-weight: bold;
+}
+
+.time-info {
+    display: flex;
+    gap: 20px;
+}
+
+.season {
+    color: #ffd700;
+}
+
+/* Farm Canvas */
+#farmCanvas {
+    border: 4px solid #8b4513;
+    border-radius: 8px;
+    background: #7cb342;
+    display: block;
+    margin: 0 auto;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+    box-shadow: inset 0 4px 8px rgba(0, 0, 0, 0.2);
+}
+
+/* Controls */
+.controls {
+    background: #f8f9fa;
+    border: 2px solid #d4d4d4;
+    border-radius: 6px;
+    padding: 12px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+}
+
+.control-section h4 {
+    color: #4a7c59;
+    margin-bottom: 8px;
+}
+
+.control-section p {
+    font-size: 12px;
+    margin: 4px 0;
+    color: #555;
+}
+
+.tool-display {
+    background: white;
+    border: 2px solid #6b8e23;
+    padding: 12px;
+    border-radius: 6px;
+    text-align: center;
+    font-weight: bold;
+    font-size: 18px;
+}
+
+/* Inventory Panel */
+.inventory-panel {
+    border: 4px solid #8b4513;
+}
+
+.inventory-panel h2 {
+    text-align: center;
+    color: #4a7c59;
+    margin-bottom: 15px;
+    font-size: 1.4em;
+}
+
+.inventory-section {
+    margin-bottom: 20px;
+}
+
+.inventory-section h3 {
+    color: #6b8e23;
+    margin-bottom: 10px;
+    font-size: 14px;
+    border-bottom: 2px solid #d4d4d4;
+    padding-bottom: 5px;
+}
+
+.inventory-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+}
+
+.inventory-item {
+    background: #f8f9fa;
+    border: 2px solid #d4d4d4;
+    border-radius: 6px;
+    padding: 10px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.inventory-item:hover {
+    background: #e8f5e9;
+    border-color: #6b8e23;
+    transform: translateY(-2px);
+}
+
+.inventory-item.selected {
+    background: #c8e6c9;
+    border-color: #4a7c59;
+    border-width: 3px;
+}
+
+.item-icon {
+    font-size: 24px;
+    display: block;
+    margin-bottom: 4px;
+}
+
+.item-name {
+    font-size: 11px;
+    font-weight: bold;
+    display: block;
+    color: #555;
+}
+
+.item-count {
+    display: block;
+    font-size: 12px;
+    color: #4a7c59;
+    font-weight: bold;
+    margin-top: 4px;
+}
+
+/* Resources */
+.resource-display {
+    background: #f8f9fa;
+    border: 2px solid #ffd700;
+    border-radius: 6px;
+    padding: 12px;
+}
+
+.resource-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+    font-weight: bold;
+}
+
+.resource-icon {
+    font-size: 20px;
+}
+
+.resource-name {
+    flex: 1;
+    color: #555;
+}
+
+.resource-value {
+    color: #ffa500;
+    font-size: 16px;
+}
+
+/* Shop */
+.shop-section {
+    background: #fff8dc;
+    border: 2px solid #daa520;
+    border-radius: 6px;
+    padding: 12px;
+}
+
+.shop-section h3 {
+    color: #daa520;
+}
+
+.btn-shop {
+    width: 100%;
+    background: linear-gradient(135deg, #daa520 0%, #ffd700 100%);
+    color: #333;
+    border: 2px solid #b8860b;
+    padding: 10px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-family: inherit;
+    font-weight: bold;
+    font-size: 11px;
+    margin-bottom: 8px;
+    transition: all 0.2s;
+}
+
+.btn-shop:hover {
+    transform: scale(1.02);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+}
+
+.btn-shop:active {
+    transform: scale(0.98);
+}
+
+/* Idle Section */
+.idle-section {
+    background: #e3f2fd;
+    border: 2px solid #64b5f6;
+    border-radius: 6px;
+    padding: 12px;
+}
+
+.idle-section h3 {
+    color: #1976d2;
+}
+
+.idle-info {
+    margin: 10px 0;
+}
+
+.idle-info label {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.idle-info input[type="checkbox"] {
+    margin-right: 8px;
+    cursor: pointer;
+}
+
+.idle-stats {
+    background: white;
+    padding: 8px;
+    border-radius: 4px;
+    margin-top: 10px;
+}
+
+.idle-stats p {
+    font-size: 12px;
+    margin: 4px 0;
+    color: #555;
+}
+
+.idle-stats span {
+    color: #1976d2;
+    font-weight: bold;
+}
+
+/* Messages */
+.message-container {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    z-index: 1000;
+    max-width: 300px;
+}
+
+.message {
+    background: rgba(255, 255, 255, 0.95);
+    border: 2px solid #4a7c59;
+    border-radius: 8px;
+    padding: 12px 16px;
+    margin-bottom: 10px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    animation: slideIn 0.3s ease;
+}
+
+.message.success {
+    border-color: #4caf50;
+    background: #e8f5e9;
+}
+
+.message.error {
+    border-color: #f44336;
+    background: #ffebee;
+}
+
+.message.info {
+    border-color: #2196f3;
+    background: #e3f2fd;
+}
+
+@keyframes slideIn {
+    from {
+        transform: translateX(400px);
+        opacity: 0;
+    }
+    to {
+        transform: translateX(0);
+        opacity: 1;
+    }
+}
+
+/* Responsive Design */
+@media (max-width: 1400px) {
+    .game-container {
+        grid-template-columns: 280px 1fr 250px;
+    }
+
+    #farmCanvas {
+        width: 600px;
+        height: 450px;
+    }
+}
+
+@media (max-width: 1200px) {
+    .game-container {
+        grid-template-columns: 1fr;
+        grid-template-rows: auto auto auto;
+        overflow-y: auto;
+    }
+
+    .character-panel,
+    .inventory-panel {
+        max-height: none;
+    }
+}
+
+/* Scrollbar Styling */
+::-webkit-scrollbar {
+    width: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #6b8e23;
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #4a7c59;
+}
+
+/* Loading Animation */
+@keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.5; }
+}
+
+.loading {
+    animation: pulse 1.5s ease-in-out infinite;
+}
