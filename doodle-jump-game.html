@@ -1,0 +1,1106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Sky Bounce - Doodle Jump Style Game</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Comic Sans MS', 'Chalkboard', cursive;
+            background: linear-gradient(180deg, #87CEEB 0%, #E0F6FF 50%, #FFF5E6 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            touch-action: none;
+        }
+
+        .game-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 400px;
+            padding: 10px 20px;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 20px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .score-display {
+            font-size: 1.5em;
+            color: #FF6B35;
+            font-weight: bold;
+        }
+
+        .high-score {
+            font-size: 1em;
+            color: #666;
+        }
+
+        .game-container {
+            position: relative;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+        }
+
+        canvas {
+            display: block;
+            background: linear-gradient(180deg, #87CEEB 0%, #B8E4F9 100%);
+        }
+
+        .overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .overlay.hidden {
+            display: none;
+        }
+
+        .overlay h1 {
+            font-size: 2.5em;
+            color: #FFD700;
+            text-shadow: 3px 3px 0 #FF6B35;
+            margin-bottom: 20px;
+        }
+
+        .overlay h2 {
+            font-size: 2em;
+            color: #FF6B35;
+            margin-bottom: 10px;
+        }
+
+        .overlay p {
+            font-size: 1.2em;
+            margin: 10px 0;
+            color: #E0E0E0;
+        }
+
+        .start-btn {
+            margin-top: 20px;
+            padding: 15px 50px;
+            font-size: 1.5em;
+            font-family: inherit;
+            background: linear-gradient(180deg, #4CAF50 0%, #45a049 100%);
+            color: white;
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+            box-shadow: 0 6px 0 #2E7D32, 0 8px 15px rgba(0, 0, 0, 0.3);
+            transition: all 0.1s;
+        }
+
+        .start-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 0 #2E7D32, 0 10px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .start-btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 #2E7D32, 0 4px 10px rgba(0, 0, 0, 0.3);
+        }
+
+        .controls-info {
+            margin-top: 30px;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+        }
+
+        .controls-info h3 {
+            color: #FFD700;
+            margin-bottom: 10px;
+        }
+
+        .final-score {
+            font-size: 3em;
+            color: #FFD700;
+            text-shadow: 2px 2px 0 #FF6B35;
+        }
+
+        .powerup-indicator {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            display: flex;
+            gap: 10px;
+        }
+
+        .powerup-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.5em;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .powerup-icon.active {
+            opacity: 1;
+            animation: pulse 0.5s infinite alternate;
+        }
+
+        @keyframes pulse {
+            from { transform: scale(1); }
+            to { transform: scale(1.2); }
+        }
+
+        .mobile-controls {
+            display: none;
+            position: fixed;
+            bottom: 20px;
+            left: 0;
+            right: 0;
+            justify-content: center;
+            gap: 100px;
+        }
+
+        .mobile-btn {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.7);
+            border: 3px solid #FF6B35;
+            font-size: 2em;
+            color: #FF6B35;
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        @media (max-width: 450px) {
+            .header {
+                width: 95vw;
+            }
+
+            .mobile-controls {
+                display: flex;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-wrapper">
+        <div class="header">
+            <div class="score-display">Score: <span id="currentScore">0</span></div>
+            <div class="high-score">Best: <span id="highScore">0</span></div>
+        </div>
+
+        <div class="game-container">
+            <canvas id="gameCanvas" width="400" height="600"></canvas>
+
+            <div id="startOverlay" class="overlay">
+                <h1>🚀 Sky Bounce 🚀</h1>
+                <p>Jump your way to the stars!</p>
+                <div class="controls-info">
+                    <h3>How to Play</h3>
+                    <p>⬅️ ➡️ Arrow Keys or A/D to move</p>
+                    <p>🖱️ Or tilt your device!</p>
+                    <p>🎯 Land on platforms to bounce higher</p>
+                    <p>⚡ Collect power-ups for boosts!</p>
+                    <p>👾 Avoid enemies!</p>
+                </div>
+                <button class="start-btn" onclick="startGame()">START</button>
+            </div>
+
+            <div id="gameOverOverlay" class="overlay hidden">
+                <h2>Game Over!</h2>
+                <p>Your Score:</p>
+                <div class="final-score" id="finalScore">0</div>
+                <p id="newHighScore" style="color: #4CAF50; display: none;">🎉 New High Score! 🎉</p>
+                <button class="start-btn" onclick="startGame()">PLAY AGAIN</button>
+            </div>
+        </div>
+
+        <div class="mobile-controls">
+            <button class="mobile-btn" id="leftBtn">◀</button>
+            <button class="mobile-btn" id="rightBtn">▶</button>
+        </div>
+    </div>
+
+    <script>
+        // Canvas setup
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+
+        // Game constants
+        const GRAVITY = 0.4;
+        const JUMP_FORCE = -14;
+        const SPRING_JUMP_FORCE = -22;
+        const JETPACK_DURATION = 120;
+        const PLAYER_WIDTH = 50;
+        const PLAYER_HEIGHT = 50;
+        const PLATFORM_WIDTH = 85;
+        const PLATFORM_HEIGHT = 18;
+
+        // Game state
+        let gameRunning = false;
+        let score = 0;
+        let highScore = localStorage.getItem('skyBounceHighScore') || 0;
+        let player, platforms, enemies, powerups, particles;
+        let keys = { left: false, right: false };
+        let jetpackActive = false;
+        let jetpackTimer = 0;
+        let cameraY = 0;
+        let maxHeight = 0;
+
+        // Update high score display
+        document.getElementById('highScore').textContent = highScore;
+
+        // Player object
+        function createPlayer() {
+            return {
+                x: canvas.width / 2 - PLAYER_WIDTH / 2,
+                y: canvas.height - 150,
+                width: PLAYER_WIDTH,
+                height: PLAYER_HEIGHT,
+                velocityX: 0,
+                velocityY: 0,
+                direction: 1, // 1 = right, -1 = left
+                isJumping: false,
+                hasShield: false,
+                shieldTimer: 0
+            };
+        }
+
+        // Platform types
+        const PlatformType = {
+            NORMAL: 'normal',
+            MOVING: 'moving',
+            BREAKING: 'breaking',
+            CLOUD: 'cloud'
+        };
+
+        function createPlatform(x, y, type = PlatformType.NORMAL) {
+            return {
+                x: x,
+                y: y,
+                width: PLATFORM_WIDTH,
+                height: PLATFORM_HEIGHT,
+                type: type,
+                velocityX: type === PlatformType.MOVING ? (Math.random() > 0.5 ? 2 : -2) : 0,
+                broken: false,
+                cloudOpacity: 1,
+                hasSpring: Math.random() < 0.1 && type === PlatformType.NORMAL,
+                springAnimated: false
+            };
+        }
+
+        function createEnemy(x, y) {
+            return {
+                x: x,
+                y: y,
+                width: 40,
+                height: 40,
+                velocityX: Math.random() > 0.5 ? 1.5 : -1.5,
+                type: Math.random() > 0.5 ? 'blob' : 'ufo'
+            };
+        }
+
+        function createPowerup(x, y) {
+            const types = ['jetpack', 'shield', 'magnet'];
+            return {
+                x: x,
+                y: y,
+                width: 30,
+                height: 30,
+                type: types[Math.floor(Math.random() * types.length)],
+                collected: false,
+                bobOffset: Math.random() * Math.PI * 2
+            };
+        }
+
+        function createParticle(x, y, color) {
+            return {
+                x: x,
+                y: y,
+                velocityX: (Math.random() - 0.5) * 8,
+                velocityY: (Math.random() - 0.5) * 8,
+                size: Math.random() * 6 + 2,
+                color: color,
+                life: 1
+            };
+        }
+
+        // Initialize game
+        function initGame() {
+            player = createPlayer();
+            platforms = [];
+            enemies = [];
+            powerups = [];
+            particles = [];
+            score = 0;
+            maxHeight = 0;
+            cameraY = 0;
+            jetpackActive = false;
+            jetpackTimer = 0;
+
+            // Create initial platforms
+            let y = canvas.height - 50;
+
+            // Starting platform (always under player)
+            platforms.push(createPlatform(canvas.width / 2 - PLATFORM_WIDTH / 2, canvas.height - 100, PlatformType.NORMAL));
+
+            while (y > -1000) {
+                let x = Math.random() * (canvas.width - PLATFORM_WIDTH);
+                let type = getRandomPlatformType(y);
+                platforms.push(createPlatform(x, y, type));
+                y -= 60 + Math.random() * 40;
+            }
+        }
+
+        function getRandomPlatformType(height) {
+            const difficulty = Math.min(maxHeight / 5000, 1);
+            const rand = Math.random();
+
+            if (rand < 0.6 - difficulty * 0.2) return PlatformType.NORMAL;
+            if (rand < 0.8 - difficulty * 0.1) return PlatformType.MOVING;
+            if (rand < 0.9) return PlatformType.BREAKING;
+            return PlatformType.CLOUD;
+        }
+
+        // Drawing functions
+        function drawBackground() {
+            // Create gradient based on height
+            const heightFactor = Math.min(maxHeight / 10000, 1);
+            const gradient = ctx.createLinearGradient(0, 0, 0, canvas.height);
+
+            if (heightFactor < 0.3) {
+                gradient.addColorStop(0, '#87CEEB');
+                gradient.addColorStop(1, '#B8E4F9');
+            } else if (heightFactor < 0.6) {
+                gradient.addColorStop(0, '#6B8DD6');
+                gradient.addColorStop(1, '#8EC5FC');
+            } else {
+                gradient.addColorStop(0, '#1a1a3e');
+                gradient.addColorStop(1, '#4a4a8a');
+            }
+
+            ctx.fillStyle = gradient;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Draw stars in space
+            if (heightFactor > 0.5) {
+                ctx.fillStyle = `rgba(255, 255, 255, ${(heightFactor - 0.5) * 2})`;
+                for (let i = 0; i < 50; i++) {
+                    const x = (i * 73 + cameraY * 0.1) % canvas.width;
+                    const y = (i * 137) % canvas.height;
+                    ctx.beginPath();
+                    ctx.arc(x, y, Math.random() * 2 + 1, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            }
+
+            // Draw clouds
+            drawClouds();
+        }
+
+        function drawClouds() {
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.6)';
+            const cloudOffset = cameraY * 0.3;
+
+            for (let i = 0; i < 5; i++) {
+                const x = (i * 100 + cloudOffset * 0.5) % (canvas.width + 100) - 50;
+                const y = (i * 150 + cloudOffset) % canvas.height;
+
+                ctx.beginPath();
+                ctx.arc(x, y, 30, 0, Math.PI * 2);
+                ctx.arc(x + 25, y - 10, 25, 0, Math.PI * 2);
+                ctx.arc(x + 50, y, 30, 0, Math.PI * 2);
+                ctx.arc(x + 25, y + 10, 20, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        function drawPlayer() {
+            ctx.save();
+            const screenY = player.y - cameraY;
+
+            // Shield effect
+            if (player.hasShield) {
+                ctx.beginPath();
+                ctx.arc(player.x + player.width / 2, screenY + player.height / 2, 35, 0, Math.PI * 2);
+                ctx.fillStyle = 'rgba(100, 200, 255, 0.3)';
+                ctx.fill();
+                ctx.strokeStyle = 'rgba(100, 200, 255, 0.8)';
+                ctx.lineWidth = 3;
+                ctx.stroke();
+            }
+
+            // Jetpack flames
+            if (jetpackActive) {
+                ctx.fillStyle = '#FF6B35';
+                ctx.beginPath();
+                ctx.moveTo(player.x + 10, screenY + player.height);
+                ctx.lineTo(player.x + 20, screenY + player.height + 20 + Math.random() * 10);
+                ctx.lineTo(player.x + 30, screenY + player.height);
+                ctx.fill();
+
+                ctx.fillStyle = '#FFD700';
+                ctx.beginPath();
+                ctx.moveTo(player.x + 15, screenY + player.height);
+                ctx.lineTo(player.x + 20, screenY + player.height + 10 + Math.random() * 5);
+                ctx.lineTo(player.x + 25, screenY + player.height);
+                ctx.fill();
+            }
+
+            // Body
+            ctx.fillStyle = '#4CAF50';
+            ctx.beginPath();
+            ctx.ellipse(player.x + player.width / 2, screenY + player.height / 2 + 5, 20, 25, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Face
+            ctx.fillStyle = '#FFF5E6';
+            ctx.beginPath();
+            ctx.arc(player.x + player.width / 2, screenY + 15, 18, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Eyes
+            ctx.fillStyle = '#333';
+            const eyeOffset = player.direction * 3;
+            ctx.beginPath();
+            ctx.arc(player.x + player.width / 2 - 6 + eyeOffset, screenY + 12, 4, 0, Math.PI * 2);
+            ctx.arc(player.x + player.width / 2 + 6 + eyeOffset, screenY + 12, 4, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Pupils
+            ctx.fillStyle = '#FFF';
+            ctx.beginPath();
+            ctx.arc(player.x + player.width / 2 - 5 + eyeOffset, screenY + 11, 1.5, 0, Math.PI * 2);
+            ctx.arc(player.x + player.width / 2 + 7 + eyeOffset, screenY + 11, 1.5, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Nose
+            ctx.fillStyle = '#FF9999';
+            ctx.beginPath();
+            ctx.arc(player.x + player.width / 2, screenY + 18, 3, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Mouth (happy when going up, worried when falling)
+            ctx.strokeStyle = '#333';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            if (player.velocityY < 0) {
+                ctx.arc(player.x + player.width / 2, screenY + 22, 6, 0.1 * Math.PI, 0.9 * Math.PI);
+            } else {
+                ctx.arc(player.x + player.width / 2, screenY + 28, 6, 1.1 * Math.PI, 1.9 * Math.PI);
+            }
+            ctx.stroke();
+
+            // Feet
+            ctx.fillStyle = '#8B4513';
+            const legOffset = Math.sin(Date.now() / 100) * 3;
+            ctx.beginPath();
+            ctx.ellipse(player.x + player.width / 2 - 10, screenY + player.height - 5 + legOffset, 8, 5, 0, 0, Math.PI * 2);
+            ctx.ellipse(player.x + player.width / 2 + 10, screenY + player.height - 5 - legOffset, 8, 5, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.restore();
+        }
+
+        function drawPlatform(platform) {
+            const screenY = platform.y - cameraY;
+
+            if (screenY > canvas.height + 50 || screenY < -50) return;
+            if (platform.broken) return;
+
+            ctx.save();
+
+            switch (platform.type) {
+                case PlatformType.NORMAL:
+                    // Green grass platform
+                    ctx.fillStyle = '#8B4513';
+                    ctx.fillRect(platform.x, screenY + 8, platform.width, 10);
+
+                    ctx.fillStyle = '#4CAF50';
+                    ctx.beginPath();
+                    ctx.roundRect(platform.x, screenY, platform.width, 12, 5);
+                    ctx.fill();
+
+                    // Grass details
+                    ctx.strokeStyle = '#2E7D32';
+                    ctx.lineWidth = 2;
+                    for (let i = 0; i < 5; i++) {
+                        const gx = platform.x + 10 + i * 15;
+                        ctx.beginPath();
+                        ctx.moveTo(gx, screenY);
+                        ctx.lineTo(gx - 3, screenY - 5);
+                        ctx.moveTo(gx, screenY);
+                        ctx.lineTo(gx + 3, screenY - 5);
+                        ctx.stroke();
+                    }
+                    break;
+
+                case PlatformType.MOVING:
+                    // Blue moving platform
+                    ctx.fillStyle = '#1976D2';
+                    ctx.beginPath();
+                    ctx.roundRect(platform.x, screenY, platform.width, platform.height, 5);
+                    ctx.fill();
+
+                    // Arrow indicators
+                    ctx.fillStyle = '#BBDEFB';
+                    ctx.beginPath();
+                    if (platform.velocityX > 0) {
+                        ctx.moveTo(platform.x + platform.width - 15, screenY + 9);
+                        ctx.lineTo(platform.x + platform.width - 5, screenY + 9);
+                        ctx.lineTo(platform.x + platform.width - 10, screenY + 4);
+                        ctx.lineTo(platform.x + platform.width - 10, screenY + 14);
+                        ctx.lineTo(platform.x + platform.width - 5, screenY + 9);
+                    } else {
+                        ctx.moveTo(platform.x + 15, screenY + 9);
+                        ctx.lineTo(platform.x + 5, screenY + 9);
+                        ctx.lineTo(platform.x + 10, screenY + 4);
+                        ctx.lineTo(platform.x + 10, screenY + 14);
+                        ctx.lineTo(platform.x + 5, screenY + 9);
+                    }
+                    ctx.fill();
+                    break;
+
+                case PlatformType.BREAKING:
+                    // Brown breakable platform with cracks
+                    ctx.fillStyle = '#795548';
+                    ctx.beginPath();
+                    ctx.roundRect(platform.x, screenY, platform.width, platform.height, 3);
+                    ctx.fill();
+
+                    // Cracks
+                    ctx.strokeStyle = '#4E342E';
+                    ctx.lineWidth = 1;
+                    ctx.beginPath();
+                    ctx.moveTo(platform.x + 20, screenY);
+                    ctx.lineTo(platform.x + 25, screenY + 9);
+                    ctx.lineTo(platform.x + 20, screenY + 18);
+                    ctx.moveTo(platform.x + 50, screenY);
+                    ctx.lineTo(platform.x + 55, screenY + 12);
+                    ctx.lineTo(platform.x + 45, screenY + 18);
+                    ctx.stroke();
+                    break;
+
+                case PlatformType.CLOUD:
+                    // White fluffy cloud
+                    ctx.globalAlpha = platform.cloudOpacity;
+                    ctx.fillStyle = '#FFFFFF';
+                    ctx.beginPath();
+                    ctx.arc(platform.x + 20, screenY + 10, 15, 0, Math.PI * 2);
+                    ctx.arc(platform.x + 45, screenY + 8, 18, 0, Math.PI * 2);
+                    ctx.arc(platform.x + 70, screenY + 10, 15, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.globalAlpha = 1;
+                    break;
+            }
+
+            // Draw spring if present
+            if (platform.hasSpring) {
+                const springHeight = platform.springAnimated ? 10 : 20;
+                ctx.fillStyle = '#FF5722';
+                ctx.fillRect(platform.x + platform.width / 2 - 10, screenY - springHeight, 20, springHeight);
+
+                // Spring coils
+                ctx.strokeStyle = '#BF360C';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                for (let i = 0; i < 3; i++) {
+                    const coilY = screenY - springHeight + i * (springHeight / 3);
+                    ctx.moveTo(platform.x + platform.width / 2 - 8, coilY);
+                    ctx.lineTo(platform.x + platform.width / 2 + 8, coilY + springHeight / 6);
+                }
+                ctx.stroke();
+            }
+
+            ctx.restore();
+        }
+
+        function drawEnemy(enemy) {
+            const screenY = enemy.y - cameraY;
+
+            if (screenY > canvas.height + 50 || screenY < -50) return;
+
+            ctx.save();
+
+            if (enemy.type === 'blob') {
+                // Purple blob monster
+                ctx.fillStyle = '#9C27B0';
+                ctx.beginPath();
+                ctx.arc(enemy.x + enemy.width / 2, screenY + enemy.height / 2, 18, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Eyes
+                ctx.fillStyle = '#FFF';
+                ctx.beginPath();
+                ctx.arc(enemy.x + 12, screenY + 15, 6, 0, Math.PI * 2);
+                ctx.arc(enemy.x + 28, screenY + 15, 6, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = '#000';
+                ctx.beginPath();
+                ctx.arc(enemy.x + 13, screenY + 16, 3, 0, Math.PI * 2);
+                ctx.arc(enemy.x + 29, screenY + 16, 3, 0, Math.PI * 2);
+                ctx.fill();
+            } else {
+                // UFO
+                ctx.fillStyle = '#607D8B';
+                ctx.beginPath();
+                ctx.ellipse(enemy.x + enemy.width / 2, screenY + 25, 20, 8, 0, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = '#4FC3F7';
+                ctx.beginPath();
+                ctx.arc(enemy.x + enemy.width / 2, screenY + 15, 12, Math.PI, 0);
+                ctx.fill();
+
+                // Lights
+                ctx.fillStyle = '#FFEB3B';
+                for (let i = 0; i < 3; i++) {
+                    ctx.beginPath();
+                    ctx.arc(enemy.x + 8 + i * 12, screenY + 28, 3, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            }
+
+            ctx.restore();
+        }
+
+        function drawPowerup(powerup) {
+            if (powerup.collected) return;
+
+            const screenY = powerup.y - cameraY + Math.sin(Date.now() / 200 + powerup.bobOffset) * 5;
+
+            if (screenY > canvas.height + 50 || screenY < -50) return;
+
+            ctx.save();
+
+            // Glow effect
+            ctx.shadowBlur = 15;
+            ctx.shadowColor = powerup.type === 'jetpack' ? '#FF6B35' :
+                             powerup.type === 'shield' ? '#4FC3F7' : '#FFD700';
+
+            ctx.fillStyle = ctx.shadowColor;
+            ctx.beginPath();
+            ctx.arc(powerup.x + 15, screenY + 15, 15, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Icon
+            ctx.shadowBlur = 0;
+            ctx.fillStyle = '#FFF';
+            ctx.font = '18px Arial';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+
+            const icon = powerup.type === 'jetpack' ? '🚀' :
+                        powerup.type === 'shield' ? '🛡️' : '🧲';
+            ctx.fillText(icon, powerup.x + 15, screenY + 15);
+
+            ctx.restore();
+        }
+
+        function drawParticles() {
+            particles.forEach(particle => {
+                ctx.globalAlpha = particle.life;
+                ctx.fillStyle = particle.color;
+                ctx.beginPath();
+                ctx.arc(particle.x, particle.y - cameraY, particle.size, 0, Math.PI * 2);
+                ctx.fill();
+            });
+            ctx.globalAlpha = 1;
+        }
+
+        // Update functions
+        function updatePlayer() {
+            // Horizontal movement
+            if (keys.left) {
+                player.velocityX = -7;
+                player.direction = -1;
+            } else if (keys.right) {
+                player.velocityX = 7;
+                player.direction = 1;
+            } else {
+                player.velocityX *= 0.85;
+            }
+
+            player.x += player.velocityX;
+
+            // Screen wrapping
+            if (player.x + player.width < 0) {
+                player.x = canvas.width;
+            } else if (player.x > canvas.width) {
+                player.x = -player.width;
+            }
+
+            // Gravity and jetpack
+            if (jetpackActive) {
+                player.velocityY = -10;
+                jetpackTimer--;
+                if (jetpackTimer <= 0) {
+                    jetpackActive = false;
+                }
+
+                // Jetpack particles
+                if (Math.random() < 0.5) {
+                    particles.push(createParticle(
+                        player.x + player.width / 2,
+                        player.y + player.height,
+                        Math.random() > 0.5 ? '#FF6B35' : '#FFD700'
+                    ));
+                }
+            } else {
+                player.velocityY += GRAVITY;
+            }
+
+            player.y += player.velocityY;
+
+            // Update shield timer
+            if (player.hasShield) {
+                player.shieldTimer--;
+                if (player.shieldTimer <= 0) {
+                    player.hasShield = false;
+                }
+            }
+
+            // Update camera
+            const targetCameraY = player.y - canvas.height / 2;
+            if (targetCameraY < cameraY) {
+                cameraY = targetCameraY;
+            }
+
+            // Update max height and score
+            const currentHeight = -player.y;
+            if (currentHeight > maxHeight) {
+                maxHeight = currentHeight;
+                score = Math.floor(maxHeight / 10);
+                document.getElementById('currentScore').textContent = score;
+            }
+
+            // Check if player fell below camera
+            if (player.y - cameraY > canvas.height) {
+                gameOver();
+            }
+        }
+
+        function updatePlatforms() {
+            platforms.forEach(platform => {
+                // Moving platforms
+                if (platform.type === PlatformType.MOVING) {
+                    platform.x += platform.velocityX;
+                    if (platform.x <= 0 || platform.x + platform.width >= canvas.width) {
+                        platform.velocityX *= -1;
+                    }
+                }
+
+                // Fading cloud platforms
+                if (platform.type === PlatformType.CLOUD && platform.cloudOpacity < 1) {
+                    platform.cloudOpacity -= 0.02;
+                }
+
+                // Reset spring animation
+                if (platform.springAnimated) {
+                    setTimeout(() => platform.springAnimated = false, 200);
+                }
+            });
+
+            // Generate new platforms above
+            const topPlatform = platforms.reduce((min, p) => p.y < min.y ? p : min, platforms[0]);
+            while (topPlatform.y > cameraY - 200) {
+                const x = Math.random() * (canvas.width - PLATFORM_WIDTH);
+                const y = topPlatform.y - (60 + Math.random() * 40);
+                const type = getRandomPlatformType(-y);
+                const newPlatform = createPlatform(x, y, type);
+                platforms.push(newPlatform);
+
+                // Occasionally add powerups
+                if (Math.random() < 0.05) {
+                    powerups.push(createPowerup(x + PLATFORM_WIDTH / 2 - 15, y - 40));
+                }
+
+                // Occasionally add enemies
+                if (Math.random() < 0.03 && maxHeight > 1000) {
+                    enemies.push(createEnemy(Math.random() * (canvas.width - 40), y - 60));
+                }
+
+                break;
+            }
+
+            // Remove platforms that are too far below
+            platforms = platforms.filter(p => p.y - cameraY < canvas.height + 100);
+        }
+
+        function updateEnemies() {
+            enemies.forEach(enemy => {
+                enemy.x += enemy.velocityX;
+                if (enemy.x <= 0 || enemy.x + enemy.width >= canvas.width) {
+                    enemy.velocityX *= -1;
+                }
+            });
+
+            // Remove enemies that are too far below
+            enemies = enemies.filter(e => e.y - cameraY < canvas.height + 100);
+        }
+
+        function updateParticles() {
+            particles.forEach(particle => {
+                particle.x += particle.velocityX;
+                particle.y += particle.velocityY;
+                particle.life -= 0.02;
+                particle.velocityY += 0.1;
+            });
+
+            particles = particles.filter(p => p.life > 0);
+        }
+
+        function checkCollisions() {
+            // Platform collisions (only when falling)
+            if (player.velocityY > 0) {
+                platforms.forEach(platform => {
+                    if (platform.broken) return;
+                    if (platform.type === PlatformType.CLOUD && platform.cloudOpacity < 0.5) return;
+
+                    if (player.x + player.width > platform.x &&
+                        player.x < platform.x + platform.width &&
+                        player.y + player.height > platform.y &&
+                        player.y + player.height < platform.y + platform.height + player.velocityY + 5) {
+
+                        // Handle different platform types
+                        if (platform.type === PlatformType.BREAKING) {
+                            platform.broken = true;
+                            // Breaking particles
+                            for (let i = 0; i < 8; i++) {
+                                particles.push(createParticle(
+                                    platform.x + platform.width / 2,
+                                    platform.y,
+                                    '#795548'
+                                ));
+                            }
+                        } else if (platform.type === PlatformType.CLOUD) {
+                            platform.cloudOpacity = 0.8;
+                            player.velocityY = JUMP_FORCE;
+                        } else if (platform.hasSpring) {
+                            platform.springAnimated = true;
+                            player.velocityY = SPRING_JUMP_FORCE;
+                            // Spring particles
+                            for (let i = 0; i < 5; i++) {
+                                particles.push(createParticle(
+                                    player.x + player.width / 2,
+                                    player.y + player.height,
+                                    '#FF5722'
+                                ));
+                            }
+                        } else {
+                            player.velocityY = JUMP_FORCE;
+                        }
+
+                        // Jump particles
+                        for (let i = 0; i < 3; i++) {
+                            particles.push(createParticle(
+                                player.x + player.width / 2,
+                                player.y + player.height,
+                                '#4CAF50'
+                            ));
+                        }
+                    }
+                });
+            }
+
+            // Enemy collisions
+            enemies.forEach((enemy, index) => {
+                if (player.x + player.width > enemy.x &&
+                    player.x < enemy.x + enemy.width &&
+                    player.y + player.height > enemy.y &&
+                    player.y < enemy.y + enemy.height) {
+
+                    if (player.velocityY > 0 && player.y + player.height < enemy.y + enemy.height / 2) {
+                        // Stomp enemy
+                        enemies.splice(index, 1);
+                        player.velocityY = JUMP_FORCE;
+                        score += 100;
+
+                        // Death particles
+                        for (let i = 0; i < 10; i++) {
+                            particles.push(createParticle(
+                                enemy.x + enemy.width / 2,
+                                enemy.y + enemy.height / 2,
+                                enemy.type === 'blob' ? '#9C27B0' : '#607D8B'
+                            ));
+                        }
+                    } else if (!player.hasShield) {
+                        gameOver();
+                    } else {
+                        // Shield blocks hit
+                        enemies.splice(index, 1);
+                        player.hasShield = false;
+                    }
+                }
+            });
+
+            // Powerup collisions
+            powerups.forEach(powerup => {
+                if (powerup.collected) return;
+
+                if (player.x + player.width > powerup.x &&
+                    player.x < powerup.x + powerup.width &&
+                    player.y + player.height > powerup.y &&
+                    player.y < powerup.y + powerup.height) {
+
+                    powerup.collected = true;
+
+                    switch (powerup.type) {
+                        case 'jetpack':
+                            jetpackActive = true;
+                            jetpackTimer = JETPACK_DURATION;
+                            break;
+                        case 'shield':
+                            player.hasShield = true;
+                            player.shieldTimer = 600;
+                            break;
+                        case 'magnet':
+                            score += 500;
+                            break;
+                    }
+
+                    // Powerup particles
+                    for (let i = 0; i < 15; i++) {
+                        particles.push(createParticle(
+                            powerup.x + 15,
+                            powerup.y + 15,
+                            '#FFD700'
+                        ));
+                    }
+                }
+            });
+        }
+
+        // Game loop
+        function gameLoop() {
+            if (!gameRunning) return;
+
+            // Update
+            updatePlayer();
+            updatePlatforms();
+            updateEnemies();
+            updateParticles();
+            checkCollisions();
+
+            // Draw
+            drawBackground();
+            platforms.forEach(drawPlatform);
+            powerups.forEach(drawPowerup);
+            enemies.forEach(drawEnemy);
+            drawParticles();
+            drawPlayer();
+
+            requestAnimationFrame(gameLoop);
+        }
+
+        function startGame() {
+            document.getElementById('startOverlay').classList.add('hidden');
+            document.getElementById('gameOverOverlay').classList.add('hidden');
+            initGame();
+            gameRunning = true;
+            gameLoop();
+        }
+
+        function gameOver() {
+            gameRunning = false;
+
+            document.getElementById('finalScore').textContent = score;
+
+            if (score > highScore) {
+                highScore = score;
+                localStorage.setItem('skyBounceHighScore', highScore);
+                document.getElementById('highScore').textContent = highScore;
+                document.getElementById('newHighScore').style.display = 'block';
+            } else {
+                document.getElementById('newHighScore').style.display = 'none';
+            }
+
+            document.getElementById('gameOverOverlay').classList.remove('hidden');
+        }
+
+        // Input handling
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') {
+                keys.left = true;
+            }
+            if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') {
+                keys.right = true;
+            }
+            if (e.key === ' ' || e.key === 'Enter') {
+                if (!gameRunning) {
+                    startGame();
+                }
+            }
+        });
+
+        document.addEventListener('keyup', (e) => {
+            if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') {
+                keys.left = false;
+            }
+            if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') {
+                keys.right = false;
+            }
+        });
+
+        // Mobile controls
+        const leftBtn = document.getElementById('leftBtn');
+        const rightBtn = document.getElementById('rightBtn');
+
+        leftBtn.addEventListener('touchstart', (e) => { e.preventDefault(); keys.left = true; });
+        leftBtn.addEventListener('touchend', () => keys.left = false);
+        rightBtn.addEventListener('touchstart', (e) => { e.preventDefault(); keys.right = true; });
+        rightBtn.addEventListener('touchend', () => keys.right = false);
+
+        // Device motion (tilt controls)
+        if (window.DeviceOrientationEvent) {
+            window.addEventListener('deviceorientation', (e) => {
+                if (!gameRunning) return;
+                const tilt = e.gamma; // Left/right tilt
+                if (tilt < -10) {
+                    keys.left = true;
+                    keys.right = false;
+                } else if (tilt > 10) {
+                    keys.right = true;
+                    keys.left = false;
+                } else {
+                    keys.left = false;
+                    keys.right = false;
+                }
+            });
+        }
+
+        // Prevent scrolling on mobile
+        document.body.addEventListener('touchmove', (e) => {
+            if (e.target === canvas) {
+                e.preventDefault();
+            }
+        }, { passive: false });
+    </script>
+</body>
+</html>
